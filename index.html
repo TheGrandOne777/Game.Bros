@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game.Bros</title>
+
+<!-- Game.Bros browser tab icon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffd43b' d='M15 5H85L100 78L88 100L69 76H31L12 100L0 78Z'/%3E%3Cpath fill='%23151515' d='M44 23H56V41H74V53H56V71H44V53H26V41H44Z'/%3E%3C/svg%3E">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    background: #111113;
+    color: #e6e6e9;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* TOP BAR */
+
+.topbar {
+    height: 43px;
+    display: flex;
+    align-items: center;
+    padding: 0 17px;
+    background: #19191c;
+    border-bottom: 1px solid #303034;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* GAME.BROS LOGO */
+
+.controller {
+    width: 29px;
+    height: 25px;
+    background: #ffd43b;
+    color: #151515;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: polygon(
+        15% 5%, 85% 5%, 100% 78%,
+        88% 100%, 69% 76%, 31% 76%,
+        12% 100%, 0 78%
+    );
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.menus {
+    display: flex;
+    gap: 23px;
+    margin-left: 32px;
+    font-size: 13px;
+    color: #c4c4c9;
+}
+
+.menus span {
+    cursor: pointer;
+}
+
+.menus span:hover {
+    color: white;
+}
+
+.window-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #99999f;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.window-title .controller {
+    width: 20px;
+    height: 18px;
+    font-size: 15px;
+}
+
+.top-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.sign-in {
+    background: #7046b5;
+    color: white;
+    border: 1px solid #9069d5;
+    padding: 7px 17px;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.sign-in:hover {
+    background: #865bd0;
+}
+
+.window-controls {
+    display: flex;
+    gap: 19px;
+    color: #aaa;
+    font-size: 15px;
+}
+
+/* EMPTY WORKSPACE */
+
+.workspace {
+    height: calc(100vh - 68px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* WELCOME AREA */
+
+.welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -35px;
+}
+
+.big-logo {
+    width: 160px;
+    height: 125px;
+    background: #ffd43b;
+    color: #151515;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 100px;
+    font-weight: 900;
+    border-radius: 42px;
+    clip-path: polygon(
+        15% 5%, 85% 5%, 100% 78%,
+        88% 100%, 69% 76%, 31% 76%,
+        12% 100%, 0 78%
+    );
+    margin-bottom: 36px;
+    filter: drop-shadow(0 0 35px #ffd43b22);
+}
+
+.welcome h1 {
+    font-size: 27px;
+    font-weight: 500;
+    letter-spacing: .3px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    font-size: 14px;
+    color: #85858e;
+    letter-spacing: .4px;
+}
+
+/* QUICK ACCESS */
+
+.quick-access {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 38px;
+    width: 290px;
+}
+
+.quick-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #a5a5ae;
+    font-size: 13px;
+}
+
+.shortcut {
+    display: flex;
+    gap: 5px;
+}
+
+.key {
+    background: #242429;
+    border: 1px solid #35353b;
+    border-radius: 4px;
+    padding: 3px 7px;
+    color: #c7c7cd;
+    font-size: 11px;
+}
+
+/* BOTTOM BAR */
+
+.statusbar {
+    height: 25px;
+    background: #302044;
+    border-top: 1px solid #553a79;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 11px;
+    color: #d5c8e9;
+}
+
+.status-left {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.status-right {
+    margin-left: auto;
+}
+
+/* SIGN IN MODAL */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000a;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.modal {
+    width: 360px;
+    background: #1c1c23;
+    border: 1px solid #393943;
+    border-radius: 12px;
+    padding: 27px;
+    box-shadow: 0 15px 60px #0009;
+}
+
+.modal h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.modal p {
+    color: #9999a5;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.modal input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: #111116;
+    border: 1px solid #393943;
+    border-radius: 6px;
+    color: white;
+    outline: none;
+}
+
+.modal input:focus {
+    border-color: #865bd0;
+}
+
+.modal button {
+    width: 100%;
+    padding: 11px;
+    background: #7046b5;
+    border: none;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.close {
+    float: right;
+    color: #999;
+    cursor: pointer;
+    font-size: 19px;
+}
+
+@media(max-width: 650px) {
+    .menus {
+        display: none;
+    }
+
+    .window-title {
+        display: none;
+    }
+
+    .window-controls {
+        display: none;
+    }
+
+    .big-logo {
+        width: 125px;
+        height: 100px;
+        font-size: 78px;
+    }
+
+    .welcome h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="logo">
+        <div class="controller">✚</div>
+        <span>Game.Bros</span>
+    </div>
+
+    <nav class="menus">
+        <span>Games</span>
+        <span>Friends</span>
+        <span>Community</span>
+        <span>Dev</span>
+        <span>Help</span>
+    </nav>
+
+    
+
+        <button class="sign-in" onclick="openLogin()">
+            Sign In
+        </button>
+
+        <div class="window-controls">
+            <span>─</span>
+            <span>□</span>
+            <span>✕</span>
+        </div>
+
+    </div>
+
+</header>
+
+<main class="workspace">
+
+    <section class="welcome">
+
+        <div class="big-logo">✚</div>
+
+        <h1>Welcome to Game.Bros</h1>
+
+        <p>Create. Play. Share. Connect.</p>
+
+        <div class="quick-access">
+
+            <div class="quick-row">
+                <span>Show All Commands</span>
+                <div class="shortcut">
+                    <span class="key">Ctrl</span>
+                    <span class="key">Shift</span>
+                    <span class="key">P</span>
+                </div>
+            </div>
+
+            <div class="quick-row">
+                <span>Explore Games</span>
+                <span class="key">Explore</span>
+            </div>
+
+            <div class="quick-row">
+                <span>Discover Creators</span>
+                <span class="key">Community</span>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="statusbar">
+
+    <div class="status-left">
+        <span>✚ Game.Bros</span>
+        <span>● Online</span>
+    </div>
+
+    <div class="status-right">
+        Game.Bros Platform
+    </div>
+
+</footer>
+
+<!-- SIGN IN WINDOW -->
+
+<div class="modal-overlay" id="loginModal">
+
+    <div class="modal">
+
+        <span class="close" onclick="closeLogin()">×</span>
+
+        <h2>Welcome Back!</h2>
+
+        <p>Sign in to your Game.Bros account.</p>
+
+        <input type="text" placeholder="Username or Email">
+
+        <input type="password" placeholder="Password">
+
+        <button onclick="alert('Account system coming soon!')">
+            Sign In
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+function openLogin() {
+    document.getElementById("loginModal").style.display = "flex";
+}
+
+function closeLogin() {
+    document.getElementById("loginModal").style.display = "none";
+}
+
+document.getElementById("loginModal").addEventListener("click", function(e) {
+    if (e.target === this) {
+        closeLogin();
+    }
+});
+
+</script>
+
+</body>
+</html>
