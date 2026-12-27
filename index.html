@@ -6,10 +6,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Game.Bros</title>
 
-<!-- Game.Bros browser tab icon -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffd43b' d='M15 5H85L100 78L88 100L69 76H31L12 100L0 78Z'/%3E%3Cpath fill='%23151515' d='M44 23H56V41H74V53H56V71H44V53H26V41H44Z'/%3E%3C/svg%3E">
 
 <style>
+:root {
+    --background: #111113;
+    --surface: #19191c;
+    --surface-light: #222227;
+    --border: #303034;
+    --text: #e6e6e9;
+    --muted: #92929c;
+    --purple: #7046b5;
+    --purple-light: #9069d5;
+    --yellow: #ffd43b;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -19,8 +30,8 @@
 body {
     height: 100vh;
     overflow: hidden;
-    background: #111113;
-    color: #e6e6e9;
+    background: var(--background);
+    color: var(--text);
     font-family: "Segoe UI", Arial, sans-serif;
 }
 
@@ -31,8 +42,10 @@ body {
     display: flex;
     align-items: center;
     padding: 0 17px;
-    background: #19191c;
-    border-bottom: 1px solid #303034;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 5;
 }
 
 .logo {
@@ -41,14 +54,13 @@ body {
     gap: 9px;
     font-weight: 700;
     font-size: 15px;
+    white-space: nowrap;
 }
-
-/* GAME.BROS LOGO */
 
 .controller {
     width: 29px;
     height: 25px;
-    background: #ffd43b;
+    background: var(--yellow);
     color: #151515;
     display: flex;
     align-items: center;
@@ -67,46 +79,29 @@ body {
     display: flex;
     gap: 23px;
     margin-left: 32px;
-    font-size: 13px;
-    color: #c4c4c9;
 }
 
-.menus span {
+.menus button {
+    background: none;
+    border: none;
+    color: #c4c4c9;
+    font-size: 13px;
     cursor: pointer;
 }
 
-.menus span:hover {
+.menus button:hover,
+.menus button.active {
     color: white;
-}
-
-.window-title {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #99999f;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.window-title .controller {
-    width: 20px;
-    height: 18px;
-    font-size: 15px;
 }
 
 .top-right {
     margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 17px;
 }
 
 .sign-in {
-    background: #7046b5;
+    background: var(--purple);
     color: white;
-    border: 1px solid #9069d5;
+    border: 1px solid var(--purple-light);
     padding: 7px 17px;
     border-radius: 5px;
     font-size: 13px;
@@ -118,36 +113,113 @@ body {
     background: #865bd0;
 }
 
-.window-controls {
-    display: flex;
-    gap: 19px;
-    color: #aaa;
-    font-size: 15px;
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    top: 43px;
+    left: 0;
+    bottom: 25px;
+    width: 225px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 22px 13px;
+    overflow-y: auto;
+    z-index: 3;
 }
 
-/* EMPTY WORKSPACE */
+.sidebar-heading {
+    color: #777780;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    padding: 0 10px;
+    margin: 0 0 12px;
+}
 
-.workspace {
-    height: calc(100vh - 68px);
+.sidebar-item {
     display: flex;
     align-items: center;
-    justify-content: center;
-    position: relative;
+    gap: 12px;
+    padding: 11px 10px;
+    margin-bottom: 4px;
+    color: #b8b8c0;
+    font-size: 13px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: .2s;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
 }
 
-/* WELCOME AREA */
+.sidebar-item:hover {
+    background: #29242f;
+    color: white;
+}
+
+.sidebar-item.active {
+    background: #302044;
+    color: white;
+    border-left: 3px solid var(--purple-light);
+}
+
+.sidebar-icon {
+    width: 19px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.sidebar-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 17px 5px;
+}
+
+.tool-item {
+    color: #d0b9ef;
+}
+
+/* MAIN WORKSPACE */
+
+.workspace {
+    position: fixed;
+    top: 43px;
+    left: 225px;
+    right: 0;
+    bottom: 25px;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px;
+}
+
+.page {
+    width: 100%;
+    max-width: 850px;
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+/* WELCOME */
 
 .welcome {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: -35px;
+    text-align: center;
+    margin-top: -25px;
 }
 
 .big-logo {
     width: 160px;
     height: 125px;
-    background: #ffd43b;
+    background: var(--yellow);
     color: #151515;
     display: flex;
     justify-content: center;
@@ -167,7 +239,6 @@ body {
 .welcome h1 {
     font-size: 27px;
     font-weight: 500;
-    letter-spacing: .3px;
     margin-bottom: 10px;
 }
 
@@ -177,14 +248,13 @@ body {
     letter-spacing: .4px;
 }
 
-/* QUICK ACCESS */
-
 .quick-access {
     display: flex;
     flex-direction: column;
     gap: 15px;
     margin-top: 38px;
     width: 290px;
+    max-width: 100%;
 }
 
 .quick-row {
@@ -193,11 +263,6 @@ body {
     align-items: center;
     color: #a5a5ae;
     font-size: 13px;
-}
-
-.shortcut {
-    display: flex;
-    gap: 5px;
 }
 
 .key {
@@ -209,9 +274,76 @@ body {
     font-size: 11px;
 }
 
-/* BOTTOM BAR */
+/* PAGE CONTENT */
+
+.page-header {
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    font-size: 26px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.content-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+
+.content-card h2 {
+    font-size: 17px;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.content-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.primary-button {
+    background: var(--purple);
+    color: white;
+    border: 1px solid var(--purple-light);
+    border-radius: 6px;
+    padding: 10px 17px;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+.primary-button:hover {
+    background: #865bd0;
+}
+
+.generator-result {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 7px;
+    background: #242429;
+    border: 1px solid #393943;
+    color: var(--yellow);
+    font-size: 20px;
+    text-align: center;
+    min-height: 60px;
+}
+
+/* STATUS BAR */
 
 .statusbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
     height: 25px;
     background: #302044;
     border-top: 1px solid #553a79;
@@ -220,6 +352,7 @@ body {
     padding: 0 12px;
     font-size: 11px;
     color: #d5c8e9;
+    z-index: 5;
 }
 
 .status-left {
@@ -232,20 +365,26 @@ body {
     margin-left: auto;
 }
 
-/* SIGN IN MODAL */
+/* AUTHENTICATION MODAL */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: #000a;
+    background: #000b;
     display: none;
     justify-content: center;
     align-items: center;
-    z-index: 10;
+    z-index: 20;
+    padding: 15px;
+}
+
+.modal-overlay.open {
+    display: flex;
 }
 
 .modal {
-    width: 360px;
+    width: 390px;
+    max-width: 100%;
     background: #1c1c23;
     border: 1px solid #393943;
     border-radius: 12px;
@@ -258,13 +397,23 @@ body {
     margin-bottom: 8px;
 }
 
-.modal p {
+.modal-description {
     color: #9999a5;
     font-size: 13px;
     margin-bottom: 22px;
+    line-height: 1.5;
 }
 
-.modal input {
+.close {
+    float: right;
+    color: #999;
+    cursor: pointer;
+    font-size: 21px;
+    background: none;
+    border: none;
+}
+
+.auth-input {
     width: 100%;
     padding: 12px;
     margin-bottom: 12px;
@@ -275,38 +424,77 @@ body {
     outline: none;
 }
 
-.modal input:focus {
-    border-color: #865bd0;
+.auth-input:focus {
+    border-color: var(--purple-light);
 }
 
-.modal button {
+.auth-submit {
     width: 100%;
     padding: 11px;
-    background: #7046b5;
+    background: var(--purple);
     border: none;
     color: white;
     border-radius: 6px;
     cursor: pointer;
+    margin-top: 5px;
 }
 
-.close {
-    float: right;
-    color: #999;
+.auth-submit:hover {
+    background: #865bd0;
+}
+
+.auth-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+.auth-links button {
+    color: #b99be7;
+    background: none;
+    border: none;
     cursor: pointer;
-    font-size: 19px;
+    font-size: 12px;
 }
 
-@media(max-width: 650px) {
+.auth-message {
+    color: #e3c5ff;
+    font-size: 12px;
+    margin-top: 13px;
+    line-height: 1.5;
+}
+
+/* MOBILE */
+
+@media(max-width: 750px) {
     .menus {
         display: none;
     }
 
-    .window-title {
+    .sidebar {
+        width: 65px;
+        padding: 15px 7px;
+    }
+
+    .sidebar-heading,
+    .sidebar-item span:last-child,
+    .sidebar-divider {
         display: none;
     }
 
-    .window-controls {
-        display: none;
+    .sidebar-item {
+        justify-content: center;
+        padding: 13px 5px;
+    }
+
+    .sidebar-icon {
+        font-size: 19px;
+    }
+
+    .workspace {
+        left: 65px;
+        padding: 20px;
     }
 
     .big-logo {
@@ -318,11 +506,18 @@ body {
     .welcome h1 {
         font-size: 23px;
     }
+
+    .page-header h1 {
+        font-size: 22px;
+    }
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
+
+<!-- TOP NAVIGATION -->
 
 <header class="topbar">
 
@@ -332,68 +527,219 @@ body {
     </div>
 
     <nav class="menus">
-        <span>Games</span>
-        <span>Friends</span>
-        <span>Community</span>
-        <span>Dev</span>
-        <span>Help</span>
+        <button onclick="showPage('games', this)">Games</button>
+        <button onclick="showPage('friends', this)">Friends</button>
+        <button onclick="showPage('community', this)">Community</button>
+        <button onclick="showPage('dev', this)">Dev</button>
+        <button onclick="showPage('help', this)">Help</button>
     </nav>
 
-    
-
-        <button class="sign-in" onclick="openLogin()">
+    <div class="top-right">
+        <button class="sign-in" id="accountButton" onclick="openAuth('signin')">
             Sign In
         </button>
-
-        <div class="window-controls">
-            <span>─</span>
-            <span>□</span>
-            <span>✕</span>
-        </div>
-
     </div>
 
 </header>
 
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="sidebar-heading">PERSONAL</div>
+
+    <button class="sidebar-item" onclick="openPersonal('My Projects')">
+        <span class="sidebar-icon">📁</span>
+        <span>My Projects</span>
+    </button>
+
+    <button class="sidebar-item" onclick="openPersonal('My Profile')">
+        <span class="sidebar-icon">👤</span>
+        <span>My Profile</span>
+    </button>
+
+    <button class="sidebar-item" onclick="openPersonal('Friends')">
+        <span class="sidebar-icon">👥</span>
+        <span>Friends</span>
+    </button>
+
+    <button class="sidebar-item" onclick="openPersonal('My Pictures')">
+        <span class="sidebar-icon">🖼️</span>
+        <span>My Pictures</span>
+    </button>
+
+    <button class="sidebar-item" onclick="openPersonal('Settings')">
+        <span class="sidebar-icon">⚙️</span>
+        <span>Settings</span>
+    </button>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-heading">TOOLS</div>
+
+    <button class="sidebar-item tool-item" onclick="showPage('names', this)">
+        <span class="sidebar-icon">🎲</span>
+        <span>Random Name Generator</span>
+    </button>
+
+    <button class="sidebar-item tool-item" onclick="showPage('pictures', this)">
+        <span class="sidebar-icon">🎨</span>
+        <span>Picture Generator</span>
+    </button>
+
+</aside>
+
+<!-- MAIN WORKSPACE -->
+
 <main class="workspace">
 
-    <section class="welcome">
+    <!-- HOME -->
 
-        <div class="big-logo">✚</div>
+    <section class="page active" id="home">
+        <div class="welcome">
 
-        <h1>Welcome to Game.Bros</h1>
+            <div class="big-logo">✚</div>
 
-        <p>Create. Play. Share. Connect.</p>
+            <h1>Welcome to Game.Bros</h1>
 
-        <div class="quick-access">
+            <p>Create. Play. Share. Connect.</p>
 
-            <div class="quick-row">
-                <span>Show All Commands</span>
-                <div class="shortcut">
-                    <span class="key">Ctrl</span>
-                    <span class="key">Shift</span>
-                    <span class="key">P</span>
+            <div class="quick-access">
+
+                <div class="quick-row">
+                    <span>Show All Commands</span>
+                    <span class="key">Ctrl + Shift + P</span>
                 </div>
-            </div>
 
-            <div class="quick-row">
-                <span>Explore Games</span>
-                <span class="key">Explore</span>
-            </div>
+                <div class="quick-row">
+                    <span>Explore Games</span>
+                    <span class="key">Games</span>
+                </div>
 
-            <div class="quick-row">
-                <span>Discover Creators</span>
-                <span class="key">Community</span>
-            </div>
+                <div class="quick-row">
+                    <span>Discover Creators</span>
+                    <span class="key">Community</span>
+                </div>
 
+            </div>
+        </div>
+    </section>
+
+    <!-- NAVIGATION PAGES -->
+
+    <section class="page" id="games">
+        <div class="page-header">
+            <h1>Games</h1>
+            <p>Discover games and experiences from the Game.Bros community.</p>
+        </div>
+        <div class="content-card">
+            <h2>Game Library</h2>
+            <p>Your game library will appear here as the platform develops.</p>
+        </div>
+    </section>
+
+    <section class="page" id="friends">
+        <div class="page-header">
+            <h1>Friends</h1>
+            <p>Connect with other Game.Bros members.</p>
+        </div>
+        <div class="content-card">
+            <h2>Your Friends</h2>
+            <p>Sign in to access your friends list and manage connections.</p>
+            <button class="primary-button" onclick="openAuth('signin')">Sign In</button>
+        </div>
+    </section>
+
+    <section class="page" id="community">
+        <div class="page-header">
+            <h1>Community</h1>
+            <p>Meet creators, share projects and explore what others are making.</p>
+        </div>
+        <div class="content-card">
+            <h2>Community Hub</h2>
+            <p>Community discussions and creator profiles will be available here.</p>
+        </div>
+    </section>
+
+    <section class="page" id="dev">
+        <div class="page-header">
+            <h1>Dev</h1>
+            <p>Create, manage and share your own projects.</p>
+        </div>
+        <div class="content-card">
+            <h2>Developer Workspace</h2>
+            <p>Your game creation tools and projects will live here.</p>
+            <button class="primary-button" onclick="openPersonal('My Projects')">My Projects</button>
+        </div>
+    </section>
+
+    <section class="page" id="help">
+        <div class="page-header">
+            <h1>Help</h1>
+            <p>Find help with using Game.Bros.</p>
+        </div>
+        <div class="content-card">
+            <h2>Getting Started</h2>
+            <p>More guides and support information will be added here.</p>
+        </div>
+    </section>
+
+    <!-- RANDOM NAME GENERATOR -->
+
+    <section class="page" id="names">
+        <div class="page-header">
+            <h1>Random Name Generator</h1>
+            <p>Generate a random name for your next creation.</p>
         </div>
 
+        <div class="content-card">
+            <h2>Your Random Name</h2>
+            <p>Click the button to generate a new name.</p>
+
+            <div class="generator-result" id="nameResult">
+                Your name will appear here
+            </div>
+
+            <button class="primary-button" onclick="generateName()">
+                Generate Name
+            </button>
+        </div>
+    </section>
+
+    <!-- PICTURE GENERATOR -->
+
+    <section class="page" id="pictures">
+        <div class="page-header">
+            <h1>Picture Generator</h1>
+            <p>Create and customise pictures for your Game.Bros projects.</p>
+        </div>
+
+        <div class="content-card">
+            <h2>Picture Studio</h2>
+            <p>The picture generator interface will be built here. We still need to connect its image-generation functionality.</p>
+        </div>
+    </section>
+
+    <!-- PERSONAL SECTION -->
+
+    <section class="page" id="personal">
+        <div class="page-header">
+            <h1 id="personalTitle">Personal</h1>
+            <p id="personalDescription">Your personal Game.Bros space.</p>
+        </div>
+
+        <div class="content-card">
+            <h2>Sign in to continue</h2>
+            <p>This feature requires a Game.Bros account. Sign in or create an account to access it.</p>
+            <button class="primary-button" onclick="openAuth('signin')">Sign In</button>
+        </div>
     </section>
 
 </main>
 
-<footer class="statusbar">
+<!-- STATUS BAR -->
 
+<footer class="statusbar">
     <div class="status-left">
         <span>✚ Game.Bros</span>
         <span>● Online</span>
@@ -402,46 +748,222 @@ body {
     <div class="status-right">
         Game.Bros Platform
     </div>
-
 </footer>
 
-<!-- SIGN IN WINDOW -->
+<!-- AUTHENTICATION WINDOW -->
 
-<div class="modal-overlay" id="loginModal">
+<div class="modal-overlay" id="authModal">
 
     <div class="modal">
 
-        <span class="close" onclick="closeLogin()">×</span>
+        <button class="close" onclick="closeAuth()">×</button>
 
-        <h2>Welcome Back!</h2>
-
-        <p>Sign in to your Game.Bros account.</p>
-
-        <input type="text" placeholder="Username or Email">
-
-        <input type="password" placeholder="Password">
-
-        <button onclick="alert('Account system coming soon!')">
-            Sign In
-        </button>
+        <div id="authContent"></div>
 
     </div>
 
 </div>
 
 <script>
+const SUPABASE_URL = "https://maadvezecvlsahkxiztm.supabase.co";
 
-function openLogin() {
-    document.getElementById("loginModal").style.display = "flex";
+const SUPABASE_KEY = "sb_publishable_4bIasI9Ldt7MD3jYckL3Gw_UguvL-FB";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+console.log("Game.Bros connected to Supabase!");
+/* PAGE NAVIGATION */
+
+function showPage(pageId, button) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    const target = document.getElementById(pageId);
+
+    if (target) {
+        target.classList.add("active");
+    }
+
+    document.querySelectorAll(".menus button").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    document.querySelectorAll(".sidebar-item").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    if (button) {
+        button.classList.add("active");
+    }
 }
 
-function closeLogin() {
-    document.getElementById("loginModal").style.display = "none";
+/* PERSONAL FEATURES */
+
+function openPersonal(section) {
+
+    showPage("personal");
+
+    document.getElementById("personalTitle").textContent = section;
+
+    document.getElementById("personalDescription").textContent =
+        "Manage your " + section.toLowerCase() + " on Game.Bros.";
+
+    document.querySelectorAll(".sidebar-item").forEach(item => {
+        item.classList.remove("active");
+
+        if (item.textContent.trim().includes(section)) {
+            item.classList.add("active");
+        }
+    });
 }
 
-document.getElementById("loginModal").addEventListener("click", function(e) {
-    if (e.target === this) {
-        closeLogin();
+/* RANDOM NAME GENERATOR */
+
+function generateName() {
+
+    const first = [
+        "Shadow", "Pixel", "Cyber", "Nova", "Golden",
+        "Mystic", "Storm", "Turbo", "Crystal", "Neon",
+        "Phantom", "Cosmic", "Blaze", "Frost", "Echo"
+    ];
+
+    const second = [
+        "Knight", "Gamer", "Wolf", "Dragon", "Creator",
+        "Legend", "Hunter", "Fox", "Master", "Rider",
+        "Phoenix", "Warrior", "Explorer", "Builder", "Star"
+    ];
+
+    const firstName = first[Math.floor(Math.random() * first.length)];
+    const secondName = second[Math.floor(Math.random() * second.length)];
+
+    document.getElementById("nameResult").textContent =
+        firstName + secondName;
+}
+
+/* AUTHENTICATION INTERFACE */
+
+const authModal = document.getElementById("authModal");
+const authContent = document.getElementById("authContent");
+
+function openAuth(type) {
+
+    authModal.classList.add("open");
+
+    if (type === "signin") {
+        renderSignIn();
+    } else if (type === "register") {
+        renderRegister();
+    } else if (type === "forgot") {
+        renderForgotPassword();
+    }
+}
+
+function closeAuth() {
+    authModal.classList.remove("open");
+}
+
+function renderSignIn() {
+
+    authContent.innerHTML = `
+        <h2>Welcome Back!</h2>
+        <p class="modal-description">Sign in to your Game.Bros account.</p>
+
+        <form onsubmit="demoAuth(event, 'Sign in')">
+            <input class="auth-input" type="email"
+                placeholder="Email Address" required>
+
+            <input class="auth-input" type="password"
+                placeholder="Password" required>
+
+            <button class="auth-submit" type="submit">Sign In</button>
+        </form>
+
+        <div class="auth-links">
+            <button onclick="openAuth('forgot')">Forgot Password?</button>
+            <button onclick="openAuth('register')">Create Account</button>
+        </div>
+
+        <div class="auth-message" id="authMessage"></div>
+    `;
+}
+
+function renderRegister() {
+
+    authContent.innerHTML = `
+        <h2>Create an Account</h2>
+        <p class="modal-description">Join the Game.Bros community.</p>
+
+        <form onsubmit="demoAuth(event, 'Registration')">
+            <input class="auth-input" type="text"
+                placeholder="Username" required>
+
+            <input class="auth-input" type="email"
+                placeholder="Email Address" required>
+
+            <input class="auth-input" type="password"
+                placeholder="Password (at least 8 characters)"
+                minlength="8" required>
+
+            <button class="auth-submit" type="submit">Create Account</button>
+        </form>
+
+        <div class="auth-links">
+            <button onclick="openAuth('signin')">Back to Sign In</button>
+        </div>
+
+        <div class="auth-message" id="authMessage"></div>
+    `;
+}
+
+function renderForgotPassword() {
+
+    authContent.innerHTML = `
+        <h2>Reset Password</h2>
+        <p class="modal-description">
+            Enter your email address. Password recovery will be handled by Supabase once connected.
+        </p>
+
+        <form onsubmit="demoAuth(event, 'Password recovery')">
+            <input class="auth-input" type="email"
+                placeholder="Email Address" required>
+
+            <button class="auth-submit" type="submit">Continue</button>
+        </form>
+
+        <div class="auth-links">
+            <button onclick="openAuth('signin')">Back to Sign In</button>
+        </div>
+
+        <div class="auth-message" id="authMessage"></div>
+    `;
+}
+
+/* TEMPORARY DEMONSTRATION ONLY */
+
+function demoAuth(event, action) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("authMessage");
+
+    message.textContent =
+        action + " is not connected yet. Supabase authentication is our next backend step.";
+}
+
+authModal.addEventListener("click", function(event) {
+    if (event.target === authModal) {
+        closeAuth();
+    }
+});
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeAuth();
     }
 });
 
