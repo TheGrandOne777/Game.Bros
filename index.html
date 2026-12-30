@@ -35,6 +35,10 @@ body {
     font-family: "Segoe UI", Arial, sans-serif;
 }
 
+button {
+    font-family: inherit;
+}
+
 /* TOP BAR */
 
 .topbar {
@@ -443,6 +447,11 @@ body {
     background: #865bd0;
 }
 
+.auth-submit:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
 .auth-links {
     display: flex;
     justify-content: space-between;
@@ -464,8 +473,6 @@ body {
     margin-top: 13px;
     line-height: 1.5;
 }
-
-/* MOBILE */
 
 @media(max-width: 750px) {
     .menus {
@@ -512,12 +519,11 @@ body {
     }
 }
 </style>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
-
-<!-- TOP NAVIGATION -->
 
 <header class="topbar">
 
@@ -535,14 +541,12 @@ body {
     </nav>
 
     <div class="top-right">
-        <button class="sign-in" id="accountButton" onclick="openAuth('signin')">
+        <button class="sign-in" id="accountButton" onclick="accountButtonAction()">
             Sign In
         </button>
     </div>
 
 </header>
-
-<!-- SIDEBAR -->
 
 <aside class="sidebar">
 
@@ -563,11 +567,6 @@ body {
         <span>Friends</span>
     </button>
 
-    <button class="sidebar-item" onclick="openPersonal('My Pictures')">
-        <span class="sidebar-icon">🖼️</span>
-        <span>My Pictures</span>
-    </button>
-
     <button class="sidebar-item" onclick="openPersonal('Settings')">
         <span class="sidebar-icon">⚙️</span>
         <span>Settings</span>
@@ -582,18 +581,9 @@ body {
         <span>Random Name Generator</span>
     </button>
 
-    <button class="sidebar-item tool-item" onclick="showPage('pictures', this)">
-        <span class="sidebar-icon">🎨</span>
-        <span>Picture Generator</span>
-    </button>
-
 </aside>
 
-<!-- MAIN WORKSPACE -->
-
 <main class="workspace">
-
-    <!-- HOME -->
 
     <section class="page active" id="home">
         <div class="welcome">
@@ -605,7 +595,6 @@ body {
             <p>Create. Play. Share. Connect.</p>
 
             <div class="quick-access">
-
                 <div class="quick-row">
                     <span>Show All Commands</span>
                     <span class="key">Ctrl + Shift + P</span>
@@ -620,12 +609,9 @@ body {
                     <span>Discover Creators</span>
                     <span class="key">Community</span>
                 </div>
-
             </div>
         </div>
     </section>
-
-    <!-- NAVIGATION PAGES -->
 
     <section class="page" id="games">
         <div class="page-header">
@@ -684,8 +670,6 @@ body {
         </div>
     </section>
 
-    <!-- RANDOM NAME GENERATOR -->
-
     <section class="page" id="names">
         <div class="page-header">
             <h1>Random Name Generator</h1>
@@ -706,22 +690,6 @@ body {
         </div>
     </section>
 
-    <!-- PICTURE GENERATOR -->
-
-    <section class="page" id="pictures">
-        <div class="page-header">
-            <h1>Picture Generator</h1>
-            <p>Create and customise pictures for your Game.Bros projects.</p>
-        </div>
-
-        <div class="content-card">
-            <h2>Picture Studio</h2>
-            <p>The picture generator interface will be built here. We still need to connect its image-generation functionality.</p>
-        </div>
-    </section>
-
-    <!-- PERSONAL SECTION -->
-
     <section class="page" id="personal">
         <div class="page-header">
             <h1 id="personalTitle">Personal</h1>
@@ -729,15 +697,17 @@ body {
         </div>
 
         <div class="content-card">
-            <h2>Sign in to continue</h2>
-            <p>This feature requires a Game.Bros account. Sign in or create an account to access it.</p>
-            <button class="primary-button" onclick="openAuth('signin')">Sign In</button>
+            <h2 id="personalCardTitle">Sign in to continue</h2>
+            <p id="personalCardDescription">
+                This feature requires a Game.Bros account. Sign in or create an account to access it.
+            </p>
+            <button class="primary-button" id="personalAction" onclick="openAuth('signin')">
+                Sign In
+            </button>
         </div>
     </section>
 
 </main>
-
-<!-- STATUS BAR -->
 
 <footer class="statusbar">
     <div class="status-left">
@@ -750,21 +720,17 @@ body {
     </div>
 </footer>
 
-<!-- AUTHENTICATION WINDOW -->
-
 <div class="modal-overlay" id="authModal">
-
     <div class="modal">
-
         <button class="close" onclick="closeAuth()">×</button>
-
         <div id="authContent"></div>
-
     </div>
-
 </div>
 
 <script>
+
+/* SUPABASE CONNECTION */
+
 const SUPABASE_URL = "https://maadvezecvlsahkxiztm.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_4bIasI9Ldt7MD3jYckL3Gw_UguvL-FB";
@@ -774,7 +740,9 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-console.log("Game.Bros connected to Supabase!");
+console.log("Game.Bros Supabase client initialised.");
+
+
 /* PAGE NAVIGATION */
 
 function showPage(pageId, button) {
@@ -802,6 +770,7 @@ function showPage(pageId, button) {
     }
 }
 
+
 /* PERSONAL FEATURES */
 
 function openPersonal(section) {
@@ -820,7 +789,10 @@ function openPersonal(section) {
             item.classList.add("active");
         }
     });
+
+    updatePersonalPage();
 }
+
 
 /* RANDOM NAME GENERATOR */
 
@@ -845,10 +817,13 @@ function generateName() {
         firstName + secondName;
 }
 
+
 /* AUTHENTICATION INTERFACE */
 
 const authModal = document.getElementById("authModal");
 const authContent = document.getElementById("authContent");
+
+let currentSession = null;
 
 function openAuth(type) {
 
@@ -860,6 +835,8 @@ function openAuth(type) {
         renderRegister();
     } else if (type === "forgot") {
         renderForgotPassword();
+    } else if (type === "update-password") {
+        renderUpdatePassword();
     }
 }
 
@@ -867,18 +844,49 @@ function closeAuth() {
     authModal.classList.remove("open");
 }
 
+function showAuthMessage(message, isError = false) {
+
+    const messageElement = document.getElementById("authMessage");
+
+    if (!messageElement) return;
+
+    messageElement.textContent = message;
+    messageElement.style.color = isError ? "#ff9999" : "#e3c5ff";
+}
+
+function setFormLoading(form, loading) {
+
+    const button = form.querySelector(".auth-submit");
+
+    if (!button) return;
+
+    button.disabled = loading;
+
+    if (loading) {
+        button.dataset.originalText = button.textContent;
+        button.textContent = "Please wait...";
+    } else {
+        button.textContent = button.dataset.originalText || "Continue";
+    }
+}
+
+
+/* SIGN IN */
+
 function renderSignIn() {
 
     authContent.innerHTML = `
         <h2>Welcome Back!</h2>
         <p class="modal-description">Sign in to your Game.Bros account.</p>
 
-        <form onsubmit="demoAuth(event, 'Sign in')">
-            <input class="auth-input" type="email"
-                placeholder="Email Address" required>
+        <form id="signInForm">
+            <input class="auth-input" id="signInEmail"
+                type="email" placeholder="Email Address"
+                autocomplete="email" required>
 
-            <input class="auth-input" type="password"
-                placeholder="Password" required>
+            <input class="auth-input" id="signInPassword"
+                type="password" placeholder="Password"
+                autocomplete="current-password" required>
 
             <button class="auth-submit" type="submit">Sign In</button>
         </form>
@@ -890,7 +898,43 @@ function renderSignIn() {
 
         <div class="auth-message" id="authMessage"></div>
     `;
+
+    document.getElementById("signInForm").addEventListener("submit", signIn);
 }
+
+async function signIn(event) {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    setFormLoading(form, true);
+
+    const email = document.getElementById("signInEmail").value.trim();
+    const password = document.getElementById("signInPassword").value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    setFormLoading(form, false);
+
+    if (error) {
+        showAuthMessage(error.message, true);
+        return;
+    }
+
+    currentSession = data.session;
+
+    updateAccountButton();
+
+    showAuthMessage("Successfully signed in!");
+
+    setTimeout(closeAuth, 700);
+}
+
+
+/* REGISTRATION */
 
 function renderRegister() {
 
@@ -898,16 +942,20 @@ function renderRegister() {
         <h2>Create an Account</h2>
         <p class="modal-description">Join the Game.Bros community.</p>
 
-        <form onsubmit="demoAuth(event, 'Registration')">
-            <input class="auth-input" type="text"
-                placeholder="Username" required>
+        <form id="registerForm">
+            <input class="auth-input" id="registerUsername"
+                type="text" placeholder="Username"
+                minlength="3" maxlength="24"
+                autocomplete="username" required>
 
-            <input class="auth-input" type="email"
-                placeholder="Email Address" required>
+            <input class="auth-input" id="registerEmail"
+                type="email" placeholder="Email Address"
+                autocomplete="email" required>
 
-            <input class="auth-input" type="password"
+            <input class="auth-input" id="registerPassword"
+                type="password"
                 placeholder="Password (at least 8 characters)"
-                minlength="8" required>
+                minlength="8" autocomplete="new-password" required>
 
             <button class="auth-submit" type="submit">Create Account</button>
         </form>
@@ -918,21 +966,77 @@ function renderRegister() {
 
         <div class="auth-message" id="authMessage"></div>
     `;
+
+    document.getElementById("registerForm").addEventListener("submit", registerAccount);
 }
+
+async function registerAccount(event) {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    setFormLoading(form, true);
+
+    const username = document.getElementById("registerUsername").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+
+    if (username.length < 3) {
+        setFormLoading(form, false);
+        showAuthMessage("Your username must contain at least 3 characters.", true);
+        return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+            data: {
+                username: username
+            },
+            emailRedirectTo: window.location.origin + window.location.pathname
+        }
+    });
+
+    setFormLoading(form, false);
+
+    if (error) {
+        showAuthMessage(error.message, true);
+        return;
+    }
+
+    if (data.session) {
+        currentSession = data.session;
+        updateAccountButton();
+
+        showAuthMessage("Your Game.Bros account has been created!");
+
+        setTimeout(closeAuth, 1200);
+    } else {
+        showAuthMessage(
+            "Account created! Please check your email and confirm your address before signing in."
+        );
+    }
+}
+
+
+/* PASSWORD RECOVERY */
 
 function renderForgotPassword() {
 
     authContent.innerHTML = `
         <h2>Reset Password</h2>
+
         <p class="modal-description">
-            Enter your email address. Password recovery will be handled by Supabase once connected.
+            Enter your email address. Supabase will send you a password recovery link.
         </p>
 
-        <form onsubmit="demoAuth(event, 'Password recovery')">
-            <input class="auth-input" type="email"
-                placeholder="Email Address" required>
+        <form id="forgotForm">
+            <input class="auth-input" id="forgotEmail"
+                type="email" placeholder="Email Address"
+                autocomplete="email" required>
 
-            <button class="auth-submit" type="submit">Continue</button>
+            <button class="auth-submit" type="submit">Send Recovery Email</button>
         </form>
 
         <div class="auth-links">
@@ -941,31 +1045,209 @@ function renderForgotPassword() {
 
         <div class="auth-message" id="authMessage"></div>
     `;
+
+    document.getElementById("forgotForm").addEventListener("submit", sendRecoveryEmail);
 }
 
-/* TEMPORARY DEMONSTRATION ONLY */
-
-function demoAuth(event, action) {
+async function sendRecoveryEmail(event) {
 
     event.preventDefault();
 
-    const message = document.getElementById("authMessage");
+    const form = event.currentTarget;
+    setFormLoading(form, true);
 
-    message.textContent =
-        action + " is not connected yet. Supabase authentication is our next backend step.";
+    const email = document.getElementById("forgotEmail").value.trim();
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+    });
+
+    setFormLoading(form, false);
+
+    if (error) {
+        showAuthMessage(error.message, true);
+        return;
+    }
+
+    showAuthMessage("If an account exists for that email, a recovery link has been sent.");
 }
 
+
+/* UPDATE PASSWORD */
+
+function renderUpdatePassword() {
+
+    openAuth("update-password");
+
+    authContent.innerHTML = `
+        <h2>Choose a New Password</h2>
+
+        <p class="modal-description">
+            Enter your new Game.Bros account password.
+        </p>
+
+        <form id="updatePasswordForm">
+            <input class="auth-input" id="newPassword"
+                type="password" placeholder="New Password"
+                minlength="8" autocomplete="new-password" required>
+
+            <button class="auth-submit" type="submit">Update Password</button>
+        </form>
+
+        <div class="auth-message" id="authMessage"></div>
+    `;
+
+    document.getElementById("updatePasswordForm").addEventListener(
+        "submit",
+        updatePassword
+    );
+}
+
+async function updatePassword(event) {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    setFormLoading(form, true);
+
+    const password = document.getElementById("newPassword").value;
+
+    const { error } = await supabaseClient.auth.updateUser({
+        password
+    });
+
+    setFormLoading(form, false);
+
+    if (error) {
+        showAuthMessage(error.message, true);
+        return;
+    }
+
+    showAuthMessage("Your password has been updated.");
+
+    setTimeout(() => {
+        closeAuth();
+    }, 1200);
+}
+
+
+/* ACCOUNT DISPLAY */
+
+function updateAccountButton() {
+
+    const button = document.getElementById("accountButton");
+
+    if (currentSession && currentSession.user) {
+
+        const username =
+            currentSession.user.user_metadata?.username ||
+            currentSession.user.email.split("@")[0];
+
+        button.textContent = username;
+        button.title = "Open your Game.Bros profile";
+
+    } else {
+
+        button.textContent = "Sign In";
+        button.title = "Sign in to Game.Bros";
+    }
+}
+
+function accountButtonAction() {
+
+    if (currentSession) {
+        openPersonal("My Profile");
+    } else {
+        openAuth("signin");
+    }
+}
+
+function updatePersonalPage() {
+
+    const title = document.getElementById("personalTitle");
+    const cardTitle = document.getElementById("personalCardTitle");
+    const description = document.getElementById("personalCardDescription");
+    const action = document.getElementById("personalAction");
+
+    if (currentSession) {
+
+        cardTitle.textContent = "Welcome to your account";
+
+        description.textContent =
+            "You are signed in to Game.Bros as " +
+            (currentSession.user.user_metadata?.username ||
+             currentSession.user.email) +
+            ". Your " + title.textContent.toLowerCase() +
+            " area is ready for future features.";
+
+        action.style.display = "none";
+
+    } else {
+
+        cardTitle.textContent = "Sign in to continue";
+
+        description.textContent =
+            "This feature requires a Game.Bros account. Sign in or create an account to access it.";
+
+        action.style.display = "inline-block";
+        action.textContent = "Sign In";
+        action.onclick = () => openAuth("signin");
+    }
+}
+
+
+/* SESSION MANAGEMENT */
+
+async function initialiseAuthentication() {
+
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        console.error("Could not retrieve session:", error.message);
+        return;
+    }
+
+    currentSession = data.session;
+
+    updateAccountButton();
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+
+        currentSession = session;
+
+        updateAccountButton();
+
+        if (event === "PASSWORD_RECOVERY") {
+            renderUpdatePassword();
+        }
+
+        if (document.getElementById("personal").classList.contains("active")) {
+            updatePersonalPage();
+        }
+    });
+}
+
+
+/* MODAL CONTROLS */
+
 authModal.addEventListener("click", function(event) {
+
     if (event.target === authModal) {
         closeAuth();
     }
 });
 
 document.addEventListener("keydown", function(event) {
+
     if (event.key === "Escape") {
         closeAuth();
     }
 });
+
+
+/* START */
+
+initialiseAuthentication();
 
 </script>
 
